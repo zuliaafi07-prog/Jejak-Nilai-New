@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jejak Belajarku</title>
+<style>
+:root{--sage:#71866f;--sage2:#e8eee4;--cream:#faf8f1;--ink:#29352d;--muted:#68736a;--line:#e2e7de;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px;background:linear-gradient(120deg,#e6ede1,#f8f4e8);border-bottom:1px solid var(--line)}
+.wrap{max-width:960px;margin:auto;padding:0 16px} .brand{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--sage);font-weight:800}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:8px 0}h2{font-size:19px;margin:0 0 12px}
+.sub{color:var(--muted);max-width:650px}.main{padding:24px 0 50px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #29352d08}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f5f7f1;border-radius:14px;padding:15px}.stat b{display:block;font-size:25px;color:var(--sage)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #d9e0d6;border-radius:10px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:100px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 17px;background:var(--sage);color:white;font-weight:750;font:inherit;cursor:pointer;margin-top:14px}button.secondary{background:var(--sage2);color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.muted{color:var(--muted)}.message{margin-top:12px;color:#9b4a36}.success{color:#39714b}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+.pill{display:inline-block;background:var(--sage2);padding:4px 9px;border-radius:30px;font-size:12px;color:#52684f}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.card{padding:16px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">PAIBP · Kelas XI</div><h1>Jejak Belajarku</h1><p class="sub">Kenali perkembangan belajarmu, catat hasil tes, dan refleksikan proses yang sudah kamu jalani.</p></div></header>
+<main class="wrap main">
+<section class="card" id="loginCard">
+<h2>Masuk ke ruang belajarmu</h2><p class="muted">Gunakan nama, kelas, dan PIN yang diberikan guru.</p>
+<label for="nama">Nama</label><input id="nama" autocomplete="name" placeholder="Masukkan nama">
+<label for="kelas">Kelas</label><input id="kelas" placeholder="Contoh: XI A">
+<label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+<button id="loginBtn" onclick="login()">Masuk</button><div id="loginMsg" class="message" role="status"></div>
+</section>
+<section id="app" class="hidden">
+<div class="card"><span class="pill">Ruang belajar pribadi</span><h2 id="welcome" style="margin-top:10px"></h2><p class="muted">Setiap hasil adalah bahan untuk belajar lebih baik. Perhatikan proses dan perkembanganmu.</p><button class="secondary" onclick="logout()">Keluar</button></div>
+<div class="grid">
+<div class="stat"><span class="muted">Rata-rata nilai</span><b id="average">–</b></div>
+<div class="stat"><span class="muted">Tes tercatat</span><b id="count">0</b></div>
+<div class="stat"><span class="muted">Nilai terakhir</span><b id="latest">–</b></div>
+</div>
+<div class="card"><h2>Catat hasil tes</h2><p class="muted">Masukkan nilai sesuai hasil yang kamu peroleh pada Quizizz atau Google Forms.</p>
+<div class="row"><div><label for="jenis">Jenis tes</label><select id="jenis"><option>Tes Pemahaman</option><option>Tes Formatif</option></select></div><div><label for="bab">Bab / Materi</label><input id="bab" placeholder="Contoh: Bab 1"></div></div>
+<div class="row"><div><label for="nilai">Nilai (0–100)</label><input id="nilai" type="number" min="0" max="100" placeholder="Masukkan nilai"></div><div><label for="tanggal">Tanggal tes</label><input id="tanggal" type="date"></div></div>
+<button id="saveBtn" onclick="saveScore()">Simpan nilai</button><div id="scoreMsg" class="message" role="status"></div></div>
+<div class="card"><h2>Riwayat perkembangan</h2><div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Jenis tes</th><th>Materi</th><th>Nilai</th></tr></thead><tbody id="history"><tr><td colspan="4" class="muted">Belum ada nilai yang dicatat.</td></tr></tbody></table></div><p id="trend" class="muted"></p></div>
+<div class="card"><h2>Refleksi belajar</h2><p class="muted">Apa yang sudah kamu pahami? Bagian mana yang masih perlu dipelajari kembali?</p><label for="reflectionDate">Tanggal</label><input id="reflectionDate" type="date"><label for="reflection">Catatan refleksi</label><textarea id="reflection" maxlength="2000" placeholder="Tuliskan refleksi belajarmu..."></textarea><button id="reflectionBtn" onclick="saveReflection()">Simpan refleksi</button><div id="reflectionMsg" class="message" role="status"></div></div>
+<div class="card"><h2>Pesan untuk dirimu</h2><p id="motivation">Belajar adalah proses. Gunakan hasil tes sebagai petunjuk untuk menentukan langkah berikutnya.</p></div>
+</section>
+</main><footer>Jejak Belajarku · Bahan ajar PAIBP berbasis Self-Regulated Learning</footer>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzxwdx6pYQZO1deJqnidBTehiwF0RD3K6-0aPHM7GBSq7hW9m0a_lGy3946X5_d4rNq1w/exec";
+let student = null;
+function jsonp(params){
+ return new Promise((resolve,reject)=>{
+  const cb="jbl_cb_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+  const script=document.createElement("script");
+  const timeout=setTimeout(()=>{cleanup();reject(new Error("Server tidak merespons. Periksa koneksi atau deployment Apps Script."));},15000);
+  function cleanup(){clearTimeout(timeout);delete window[cb];script.remove();}
+  window[cb]=(data)=>{cleanup();resolve(data);};
+  params.callback=cb;
+  script.onerror=()=>{cleanup();reject(new Error("Tidak dapat menghubungi server Apps Script."));};
+  script.src=API_URL+"?"+new URLSearchParams(params).toString();
+  document.body.appendChild(script);
+ });
+}
+function values(){return {nama:student.nama,kelas:student.kelas,pin:document.getElementById("pin").dataset.pin};}
+async function login(){
+ const btn=document.getElementById("loginBtn"),msg=document.getElementById("loginMsg");
+ const p={action:"login",nama:document.getElementById("nama").value.trim(),kelas:document.getElementById("kelas").value.trim(),pin:document.getElementById("pin").value.trim()};
+ msg.textContent="Memeriksa data...";msg.className="message";btn.disabled=true;
+ try{const r=await jsonp(p);if(!r.success)throw new Error(r.message||"Login gagal.");
+ student=r.student;document.getElementById("pin").dataset.pin=p.pin;document.getElementById("loginCard").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("welcome").textContent="Halo, "+student.nama+"!";await loadScores();}
+ catch(e){msg.textContent=e.message;}finally{btn.disabled=false;}
+}
+function logout(){student=null;document.getElementById("pin").value="";document.getElementById("pin").dataset.pin="";document.getElementById("app").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden");}
+async function loadScores(){
+ const r=await jsonp({...values(),action:"getScores"});if(!r.success)throw new Error(r.message||"Gagal memuat nilai.");
+ const scores=r.scores||[],body=document.getElementById("history");body.innerHTML="";
+ if(!scores.length)body.innerHTML='<tr><td colspan="4" class="muted">Belum ada nilai yang dicatat.</td></tr>';
+ scores.forEach(s=>{const tr=document.createElement("tr");[s.tanggal,s.jenisTes,s.bab,s.nilai].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});body.appendChild(tr)});
+ const nums=scores.map(s=>Number(s.nilai)).filter(Number.isFinite),avg=nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;
+ document.getElementById("average").textContent=avg===null?"–":avg.toFixed(1);document.getElementById("count").textContent=scores.length;document.getElementById("latest").textContent=nums.length?nums[0]:"–";
+ const trend=document.getElementById("trend");
+ if(nums.length>=2){const diff=nums[0]-nums[1];trend.textContent=diff>0?"Nilai terakhir naik "+diff+" poin dibanding catatan sebelumnya. Pertahankan strategi belajar yang membantu.":diff<0?"Nilai terakhir turun "+Math.abs(diff)+" poin. Jadikan ini kesempatan untuk meninjau kembali materi dan strategi belajar.":"Nilai terakhir sama dengan catatan sebelumnya. Terus jaga konsistensi belajarmu.";}else trend.textContent="Catat hasil tes berikutnya untuk mulai melihat perkembanganmu.";
+}
+async function saveScore(){
+ const btn=document.getElementById("saveBtn"),msg=document.getElementById("scoreMsg"),nilai=Number(document.getElementById("nilai").value);
+ if(!Number.isFinite(nilai)||nilai<0||nilai>100){msg.textContent="Nilai harus berada di antara 0 sampai 100.";return;}
+ const p={...values(),action:"saveScore",jenisTes:document.getElementById("jenis").value,bab:document.getElementById("bab").value.trim(),nilai:String(nilai),tanggal:document.getElementById("tanggal").value};
+ btn.disabled=true;msg.textContent="Menyimpan...";
+ try{const r=await jsonp(p);if(!r.success)throw new Error(r.message||"Gagal menyimpan.");msg.textContent=r.message;msg.className="message success";document.getElementById("nilai").value="";await loadScores();}
+ catch(e){msg.textContent=e.message;msg.className="message";}finally{btn.disabled=false;}
+}
+async function saveReflection(){
+ const btn=document.getElementById("reflectionBtn"),msg=document.getElementById("reflectionMsg");
+ const p={...values(),action:"saveReflection",tanggal:document.getElementById("reflectionDate").value,isi:document.getElementById("reflection").value.trim()};
+ if(!p.tanggal||!p.isi){msg.textContent="Tanggal dan refleksi perlu diisi.";return;}
+ btn.disabled=true;msg.textContent="Menyimpan...";
+ try{const r=await jsonp(p);if(!r.success)throw new Error(r.message||"Gagal menyimpan.");msg.textContent=r.message;msg.className="message success";document.getElementById("reflection").value="";}
+ catch(e){msg.textContent=e.message;msg.className="message";}finally{btn.disabled=false;}
+}
+document.getElementById("tanggal").value=new Date().toISOString().slice(0,10);
+document.getElementById("reflectionDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body></html>
